@@ -31,6 +31,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Terminal
@@ -331,6 +333,110 @@ fun TvRefreshButton(
           if (isWideLayout) MaterialTheme.typography.titleLarge
           else MaterialTheme.typography.titleMedium,
         fontWeight = FontWeight.Bold,
+        color = contentColor
+      )
+    }
+  }
+}
+
+@Composable
+fun TvCopyIpButton(
+  enabled: Boolean,
+  isCopied: Boolean,
+  isWideLayout: Boolean,
+  onClick: () -> Unit,
+  modifier: Modifier = Modifier
+) {
+  val interactionSource = remember { MutableInteractionSource() }
+  val isFocused by interactionSource.collectIsFocusedAsState()
+  val extendedColors = ZumboTheme.extendedColors
+
+  val scale by
+    animateFloatAsState(
+      targetValue = if (isFocused && enabled) 1.05f else 1.0f,
+      animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium),
+      label = "copy_ip_scale"
+    )
+
+  val containerColor by
+    animateColorAsState(
+      targetValue =
+        when {
+          !enabled -> MaterialTheme.colorScheme.surface.copy(alpha = 0.55f)
+          isCopied -> extendedColors.statusConnectedContainer
+          isFocused -> MaterialTheme.colorScheme.primary
+          else -> MaterialTheme.colorScheme.surfaceVariant
+        },
+      animationSpec = tween(180),
+      label = "copy_ip_bg"
+    )
+
+  val contentColor by
+    animateColorAsState(
+      targetValue =
+        when {
+          !enabled -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.45f)
+          isCopied -> extendedColors.statusConnected
+          isFocused -> MaterialTheme.colorScheme.onPrimary
+          else -> MaterialTheme.colorScheme.onSurface
+        },
+      animationSpec = tween(180),
+      label = "copy_ip_fg"
+    )
+
+  val borderColor =
+    when {
+      !enabled -> MaterialTheme.colorScheme.outline.copy(alpha = 0.4f)
+      isFocused -> MaterialTheme.colorScheme.onBackground
+      isCopied -> extendedColors.statusConnected.copy(alpha = 0.7f)
+      else -> MaterialTheme.colorScheme.outline
+    }
+
+  val shape = RoundedCornerShape(20.dp)
+  val buttonHeight = if (isWideLayout) 64.dp else 56.dp
+
+  Box(
+    modifier =
+      modifier
+        .scale(scale)
+        .clip(shape)
+        .background(containerColor)
+        .border(
+          width = if (isFocused && enabled) 3.dp else 1.5.dp,
+          color = borderColor,
+          shape = shape
+        )
+        .focusable(enabled = enabled, interactionSource = interactionSource)
+        .clickable(
+          interactionSource = interactionSource,
+          indication = ripple(color = contentColor),
+          enabled = enabled,
+          role = Role.Button,
+          onClick = onClick
+        )
+        .defaultMinSize(minWidth = 156.dp, minHeight = buttonHeight)
+        .padding(horizontal = 24.dp, vertical = 14.dp)
+        .testTag("copy_ip_button"),
+    contentAlignment = Alignment.Center
+  ) {
+    Row(
+      verticalAlignment = Alignment.CenterVertically,
+      horizontalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+      Icon(
+        imageVector = if (isCopied) Icons.Rounded.Check else Icons.Rounded.ContentCopy,
+        contentDescription = stringResource(R.string.cd_copy_ip_icon),
+        tint = contentColor,
+        modifier = Modifier.size(if (isWideLayout) 22.dp else 20.dp)
+      )
+      Text(
+        text =
+          if (isCopied) stringResource(R.string.ip_copied_feedback)
+          else stringResource(R.string.copy_ip_button),
+        style =
+          if (isWideLayout) MaterialTheme.typography.titleLarge
+          else MaterialTheme.typography.titleMedium,
+        fontWeight = FontWeight.SemiBold,
         color = contentColor
       )
     }

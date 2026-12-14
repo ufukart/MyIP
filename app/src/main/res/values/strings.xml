@@ -5,6 +5,8 @@
     <string name="public_ip_label">GENEL IP ADRESİ</string>
     <string name="refresh_button">Refresh</string>
     <string name="refreshing_button">Güncelleniyor…</string>
+    <string name="copy_ip_button">Kopyala</string>
+    <string name="ip_copied_feedback">Kopyalandı</string>
     <string name="auto_refresh_off">Otomatik: Kapalı</string>
     <string name="auto_refresh_on">Otomatik: %1$ds</string>
     <string name="status_connected">Bağlı</string>
@@ -18,8 +20,9 @@
     <string name="latency_ms">%1$d ms</string>
     <string name="protocol_label">Protokol</string>
     <string name="previous_ip_changed">Önceki IP: %1$s</string>
-    <string name="tv_remote_hint">Kumandada OK / Enter tuşu ile IP adresini anında yenileyebilirsiniz</string>
+    <string name="tv_remote_hint">Kumandada OK / Enter ile yenileyebilir, sağ tuşla IP adresini kopyalayabilirsiniz</string>
     <string name="cd_refresh_icon">IP adresini yenile</string>
+    <string name="cd_copy_ip_icon">IP adresini kopyala</string>
     <string name="cd_auto_refresh_icon">Otomatik yenileme ayarı</string>
     <string name="cd_network_status_icon">Ağ bağlantı durumu</string>
     <string name="cd_tv_emblem">Zumbo IP logosu</string>

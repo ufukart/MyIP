@@ -1,5 +1,8 @@
 package com.example.ui
 
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -14,6 +17,7 @@ import androidx.compose.animation.scaleIn
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -51,7 +55,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -66,6 +73,7 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -80,12 +88,14 @@ import com.example.ui.components.ConnectionBadgeState
 import com.example.ui.components.EndpointBadge
 import com.example.ui.components.TelemetryStatItem
 import com.example.ui.components.TvAutoRefreshChip
+import com.example.ui.components.TvCopyIpButton
 import com.example.ui.components.TvRefreshButton
 import com.example.ui.theme.JetBrainsMonoFontFamily
 import com.example.ui.theme.ZumboTheme
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import kotlinx.coroutines.delay
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -98,6 +108,34 @@ fun ZumboIpScreen(
   val refreshFocusRequester = remember { FocusRequester() }
   val extendedColors = ZumboTheme.extendedColors
   val backgroundColor = MaterialTheme.colorScheme.background
+  val context = LocalContext.current
+
+  val copyableIp =
+    when (val ui = state.uiState) {
+      IpUiState.Loading -> null
+      is IpUiState.Success -> ui.result.ipAddress
+      is IpUiState.Error -> ui.lastKnownResult?.ipAddress
+    }
+
+  var isCopied by remember { mutableStateOf(false) }
+  var copyTriggerCount by remember { mutableIntStateOf(0) }
+
+  LaunchedEffect(copyTriggerCount) {
+    if (copyTriggerCount > 0) {
+      isCopied = true
+      delay(2_200L)
+      isCopied = false
+    }
+  }
+
+  val copyCurrentIp: () -> Unit = {
+    val ip = copyableIp
+    if (!ip.isNullOrBlank()) {
+      val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+      clipboard?.setPrimaryClip(ClipData.newPlainText("Public IP", ip))
+      copyTriggerCount++
+    }
+  }
 
   LaunchedEffect(Unit) {
     runCatching { refreshFocusRequester.requestFocus() }
@@ -118,11 +156,18 @@ fun ZumboIpScreen(
         .fillMaxSize()
         .background(backgroundColor)
         .onPreviewKeyEvent { keyEvent ->
-          if (keyEvent.type == KeyEventType.KeyUp &&
-              (keyEvent.key == Key.R || keyEvent.key == Key.F5)
-          ) {
-            onRefresh()
-            true
+          if (keyEvent.type == KeyEventType.KeyUp) {
+            when (keyEvent.key) {
+              Key.R, Key.F5 -> {
+                onRefresh()
+                true
+              }
+              Key.C -> {
+                copyCurrentIp()
+                true
+              }
+              else -> false
+            }
           } else {
             false
           }
@@ -193,6 +238,7 @@ fun ZumboIpScreen(
         HeroIpConsoleCard(
           uiState = state.uiState,
           isWideLayout = isWideLayout,
+          onCopyIp = copyCurrentIp,
           modifier = Modifier.fillMaxWidth()
         )
 
@@ -205,6 +251,12 @@ fun ZumboIpScreen(
             isWideLayout = isWideLayout,
             focusRequester = refreshFocusRequester,
             onClick = onRefresh
+          )
+          TvCopyIpButton(
+            enabled = copyableIp != null,
+            isCopied = isCopied,
+            isWideLayout = isWideLayout,
+            onClick = copyCurrentIp
           )
           TvAutoRefreshChip(
             intervalSeconds = state.autoRefreshIntervalSeconds,
@@ -229,6 +281,7 @@ fun ZumboIpScreen(
 private fun HeroIpConsoleCard(
   uiState: IpUiState,
   isWideLayout: Boolean,
+  onCopyIp: () -> Unit,
   modifier: Modifier = Modifier
 ) {
   val extendedColors = ZumboTheme.extendedColors
@@ -350,7 +403,12 @@ private fun HeroIpConsoleCard(
                 AdaptiveHugeIpText(
                   ipAddress = ipText,
                   isWideLayout = isWideLayout,
-                  modifier = Modifier.fillMaxWidth()
+                  modifier =
+                    Modifier
+                      .fillMaxWidth()
+                      .clip(RoundedCornerShape(16.dp))
+                      .clickable(onClick = onCopyIp)
+                      .padding(vertical = 4.dp)
                 )
               }
             }
