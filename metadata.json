@@ -1,0 +1,6 @@
+{
+  "name": "Zumbo IP",
+  "description": "Google TV ve Android cihazlarda ip.zumbo.net üzerinden genel IP adresini büyük puntolarla gösteren ve tek tuşla yenileyen uygulama.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,26 @@
+<resources>
+    <string name="app_name">Zumbo IP</string>
+    <string name="header_subtitle">Google TV Ağ Adresi</string>
+    <string name="endpoint_badge">curl ip.zumbo.net</string>
+    <string name="public_ip_label">GENEL IP ADRESİ</string>
+    <string name="refresh_button">Refresh</string>
+    <string name="refreshing_button">Güncelleniyor…</string>
+    <string name="auto_refresh_off">Otomatik: Kapalı</string>
+    <string name="auto_refresh_on">Otomatik: %1$ds</string>
+    <string name="status_connected">Bağlı</string>
+    <string name="status_fetching">Sorgulanıyor…</string>
+    <string name="status_error">Bağlantı Hatası</string>
+    <string name="loading_placeholder">IP adresi alınıyor…</string>
+    <string name="error_empty_response">Sunucudan geçerli bir IP yanıtı alınamadı.</string>
+    <string name="error_network_generic">ip.zumbo.net adresine ulaşılamadı. İnternet bağlantınızı kontrol edip Refresh tuşuna basın.</string>
+    <string name="last_updated_label">Son güncelleme</string>
+    <string name="latency_label">Gecikme</string>
+    <string name="latency_ms">%1$d ms</string>
+    <string name="protocol_label">Protokol</string>
+    <string name="previous_ip_changed">Önceki IP: %1$s</string>
+    <string name="tv_remote_hint">Kumandada OK / Enter tuşu ile IP adresini anında yenileyebilirsiniz</string>
+    <string name="cd_refresh_icon">IP adresini yenile</string>
+    <string name="cd_auto_refresh_icon">Otomatik yenileme ayarı</string>
+    <string name="cd_network_status_icon">Ağ bağlantı durumu</string>
+    <string name="cd_tv_emblem">Zumbo IP logosu</string>
+</resources>
