@@ -205,15 +205,30 @@ fun ZumboIpScreen(
         }
         .windowInsetsPadding(WindowInsets.safeDrawing)
   ) {
-    val isWideLayout = maxWidth >= 700.dp
+    val isWideLayout = maxWidth >= 680.dp
+    val isCompactHeight = maxHeight < 620.dp
+    val isTvLandscape = isWideLayout && isCompactHeight
     val horizontalMargin = if (isWideLayout) 48.dp else 20.dp
-    val verticalMargin = if (isWideLayout) 28.dp else 16.dp
+    val verticalMargin =
+      when {
+        maxHeight < 440.dp -> 12.dp
+        isTvLandscape -> 22.dp
+        isWideLayout -> 28.dp
+        else -> 16.dp
+      }
+
+    val scrollModifier =
+      if (maxHeight < 460.dp) {
+        Modifier.verticalScroll(rememberScrollState())
+      } else {
+        Modifier
+      }
 
     Column(
       modifier =
         Modifier
           .fillMaxSize()
-          .verticalScroll(rememberScrollState())
+          .then(scrollModifier)
           .padding(horizontal = horizontalMargin, vertical = verticalMargin),
       horizontalAlignment = Alignment.CenterHorizontally,
       verticalArrangement = Arrangement.SpaceBetween
@@ -224,12 +239,14 @@ fun ZumboIpScreen(
         modifier = Modifier.fillMaxWidth().widthIn(max = 1160.dp)
       )
 
-      Spacer(modifier = Modifier.height(if (isWideLayout) 24.dp else 20.dp))
-
       Column(
-        modifier = Modifier.fillMaxWidth().widthIn(max = 1160.dp),
+        modifier =
+          Modifier
+            .fillMaxWidth()
+            .widthIn(max = 1160.dp)
+            .padding(vertical = if (isCompactHeight) 8.dp else 16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(if (isWideLayout) 28.dp else 22.dp)
+        verticalArrangement = Arrangement.spacedBy(if (isCompactHeight) 18.dp else 24.dp)
       ) {
         if (!isWideLayout) {
           EndpointBadge()
@@ -238,11 +255,13 @@ fun ZumboIpScreen(
         HeroIpConsoleCard(
           uiState = state.uiState,
           isWideLayout = isWideLayout,
+          isCompactHeight = isCompactHeight,
           onCopyIp = copyCurrentIp,
           modifier = Modifier.fillMaxWidth()
         )
 
         FlowRow(
+          modifier = Modifier.padding(vertical = 4.dp),
           horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterHorizontally),
           verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically)
         ) {
@@ -267,8 +286,6 @@ fun ZumboIpScreen(
         }
       }
 
-      Spacer(modifier = Modifier.height(if (isWideLayout) 24.dp else 20.dp))
-
       RemoteHintFooter(
         modifier = Modifier.widthIn(max = 1160.dp)
       )
@@ -281,6 +298,7 @@ fun ZumboIpScreen(
 private fun HeroIpConsoleCard(
   uiState: IpUiState,
   isWideLayout: Boolean,
+  isCompactHeight: Boolean,
   onCopyIp: () -> Unit,
   modifier: Modifier = Modifier
 ) {
@@ -335,12 +353,17 @@ private fun HeroIpConsoleCard(
           Modifier
             .fillMaxWidth()
             .padding(
-              horizontal = if (isWideLayout) 44.dp else 22.dp,
-              vertical = if (isWideLayout) 36.dp else 26.dp
+              horizontal = if (isWideLayout) 36.dp else 22.dp,
+              vertical =
+                when {
+                  isCompactHeight -> 18.dp
+                  isWideLayout -> 32.dp
+                  else -> 24.dp
+                }
             ),
         horizontalAlignment = Alignment.CenterHorizontally
       ) {
-        // Card header row: Label + IPv4/IPv6 pill
+        // Card header row: Label + inline Previous IP (wide) + IPv4/IPv6 pill
         Row(
           modifier = Modifier.fillMaxWidth(),
           verticalAlignment = Alignment.CenterVertically,
@@ -364,30 +387,38 @@ private fun HeroIpConsoleCard(
             )
           }
 
-          if (displayedResult != null) {
-            Surface(
-              shape = RoundedCornerShape(50),
-              color = MaterialTheme.colorScheme.primaryContainer,
-              border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.45f))
-            ) {
-              Text(
-                text = displayedResult.ipVersion.label,
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp)
-              )
+          Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+          ) {
+            if (isWideLayout && previousIp != null && displayedResult != null) {
+              PreviousIpBadge(previousIp = previousIp)
+            }
+            if (displayedResult != null) {
+              Surface(
+                shape = RoundedCornerShape(50),
+                color = MaterialTheme.colorScheme.primaryContainer,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.45f))
+              ) {
+                Text(
+                  text = displayedResult.ipVersion.label,
+                  style = MaterialTheme.typography.labelMedium,
+                  color = MaterialTheme.colorScheme.primary,
+                  modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
+                )
+              }
             }
           }
         }
 
-        Spacer(modifier = Modifier.height(if (isWideLayout) 28.dp else 22.dp))
+        Spacer(modifier = Modifier.height(if (isCompactHeight) 10.dp else 24.dp))
 
         // Main Giant IP Readout
         Box(
           modifier =
             Modifier
               .fillMaxWidth()
-              .padding(vertical = if (isWideLayout) 12.dp else 8.dp),
+              .padding(vertical = if (isCompactHeight) 4.dp else 10.dp),
           contentAlignment = Alignment.Center
         ) {
           when {
@@ -403,17 +434,19 @@ private fun HeroIpConsoleCard(
                 AdaptiveHugeIpText(
                   ipAddress = ipText,
                   isWideLayout = isWideLayout,
+                  isCompactHeight = isCompactHeight,
                   modifier =
                     Modifier
                       .fillMaxWidth()
                       .clip(RoundedCornerShape(16.dp))
                       .clickable(onClick = onCopyIp)
                       .padding(vertical = 4.dp)
+                      .testTag("ip_address_text")
                 )
               }
             }
             uiState is IpUiState.Loading -> {
-              LoadingIpPlaceholder(isWideLayout = isWideLayout)
+              LoadingIpPlaceholder(isWideLayout = isWideLayout, isCompactHeight = isCompactHeight)
             }
             uiState is IpUiState.Error -> {
               ErrorIpPlaceholder(
@@ -427,13 +460,13 @@ private fun HeroIpConsoleCard(
         // Optional inline error notice if refresh failed while showing last known IP
         AnimatedVisibility(visible = uiState is IpUiState.Error && displayedResult != null) {
           Surface(
-            modifier = Modifier.padding(top = 12.dp).testTag("stale_error_banner"),
+            modifier = Modifier.padding(top = 8.dp).testTag("stale_error_banner"),
             shape = RoundedCornerShape(14.dp),
             color = extendedColors.statusErrorContainer,
             border = BorderStroke(1.dp, extendedColors.statusError.copy(alpha = 0.45f))
           ) {
             Row(
-              modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
+              modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
               verticalAlignment = Alignment.CenterVertically,
               horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
@@ -452,41 +485,21 @@ private fun HeroIpConsoleCard(
           }
         }
 
-        // Previous IP changed badge
-        AnimatedVisibility(visible = previousIp != null && displayedResult != null) {
+        // Previous IP changed badge (stacked below IP only on narrow portrait screens)
+        AnimatedVisibility(visible = !isWideLayout && previousIp != null && displayedResult != null) {
           if (previousIp != null) {
-            Surface(
-              modifier = Modifier.padding(top = 14.dp).testTag("previous_ip_badge"),
-              shape = RoundedCornerShape(50),
-              color = MaterialTheme.colorScheme.surfaceVariant,
-              border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
-            ) {
-              Row(
-                modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-              ) {
-                Icon(
-                  imageVector = Icons.Rounded.History,
-                  contentDescription = null,
-                  tint = MaterialTheme.colorScheme.secondary,
-                  modifier = Modifier.size(16.dp)
-                )
-                Text(
-                  text = stringResource(R.string.previous_ip_changed, previousIp),
-                  style = MaterialTheme.typography.labelMedium,
-                  color = MaterialTheme.colorScheme.onSecondaryContainer
-                )
-              }
-            }
+            PreviousIpBadge(
+              previousIp = previousIp,
+              modifier = Modifier.padding(top = 12.dp)
+            )
           }
         }
 
         // Telemetry Metadata Row
         if (displayedResult != null) {
-          Spacer(modifier = Modifier.height(if (isWideLayout) 30.dp else 22.dp))
+          Spacer(modifier = Modifier.height(if (isCompactHeight) 12.dp else 26.dp))
           HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.6f))
-          Spacer(modifier = Modifier.height(if (isWideLayout) 22.dp else 16.dp))
+          Spacer(modifier = Modifier.height(if (isCompactHeight) 12.dp else 20.dp))
 
           val formattedTime =
             remember(displayedResult.fetchedAtMillis) {
@@ -497,7 +510,7 @@ private fun HeroIpConsoleCard(
           FlowRow(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceAround,
-            verticalArrangement = Arrangement.spacedBy(14.dp)
+            verticalArrangement = Arrangement.spacedBy(12.dp)
           ) {
             TelemetryStatItem(
               icon = Icons.Rounded.AccessTime,
@@ -525,9 +538,38 @@ private fun HeroIpConsoleCard(
 }
 
 @Composable
+private fun PreviousIpBadge(previousIp: String, modifier: Modifier = Modifier) {
+  Surface(
+    modifier = modifier.testTag("previous_ip_badge"),
+    shape = RoundedCornerShape(50),
+    color = MaterialTheme.colorScheme.surfaceVariant,
+    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
+  ) {
+    Row(
+      modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
+      verticalAlignment = Alignment.CenterVertically,
+      horizontalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+      Icon(
+        imageVector = Icons.Rounded.History,
+        contentDescription = null,
+        tint = MaterialTheme.colorScheme.secondary,
+        modifier = Modifier.size(15.dp)
+      )
+      Text(
+        text = stringResource(R.string.previous_ip_changed, previousIp),
+        style = MaterialTheme.typography.labelMedium,
+        color = MaterialTheme.colorScheme.onSecondaryContainer
+      )
+    }
+  }
+}
+
+@Composable
 private fun AdaptiveHugeIpText(
   ipAddress: String,
   isWideLayout: Boolean,
+  isCompactHeight: Boolean,
   modifier: Modifier = Modifier
 ) {
   BoxWithConstraints(
@@ -536,8 +578,13 @@ private fun AdaptiveHugeIpText(
   ) {
     val availableWidthDp = maxWidth.value.coerceAtLeast(220f)
     val charCount = ipAddress.length.coerceAtLeast(8)
-    val maxCapSp = if (isWideLayout) 114f else 56f
-    val minCapSp = if (isWideLayout) 34f else 22f
+    val maxCapSp =
+      when {
+        isWideLayout && isCompactHeight -> 92f
+        isWideLayout -> 112f
+        else -> 56f
+      }
+    val minCapSp = if (isWideLayout) 32f else 22f
 
     // JetBrains Mono advance width is ~0.60em; leave slight breathing room so IP never clips
     val computedSp = (availableWidthDp / (charCount * 0.64f)).coerceIn(minCapSp, maxCapSp)
@@ -548,20 +595,19 @@ private fun AdaptiveHugeIpText(
       fontFamily = JetBrainsMonoFontFamily,
       fontWeight = FontWeight.Bold,
       fontSize = computedSp.sp,
-      lineHeight = (computedSp * 1.12f).sp,
+      lineHeight = (computedSp * 1.10f).sp,
       letterSpacing = if (isWideLayout) (-1.2).sp else (-0.5).sp,
       color = MaterialTheme.colorScheme.onBackground,
       textAlign = TextAlign.Center,
       softWrap = allowTwoLines,
       maxLines = if (allowTwoLines) 2 else 1,
-      overflow = TextOverflow.Ellipsis,
-      modifier = Modifier.testTag("ip_address_text")
+      overflow = TextOverflow.Ellipsis
     )
   }
 }
 
 @Composable
-private fun LoadingIpPlaceholder(isWideLayout: Boolean) {
+private fun LoadingIpPlaceholder(isWideLayout: Boolean, isCompactHeight: Boolean) {
   val transition = rememberInfiniteTransition(label = "loading_shimmer")
   val alpha by
     transition.animateFloat(
@@ -577,14 +623,14 @@ private fun LoadingIpPlaceholder(isWideLayout: Boolean) {
 
   Column(
     horizontalAlignment = Alignment.CenterHorizontally,
-    verticalArrangement = Arrangement.spacedBy(16.dp),
-    modifier = Modifier.padding(vertical = 12.dp).testTag("loading_placeholder")
+    verticalArrangement = Arrangement.spacedBy(12.dp),
+    modifier = Modifier.padding(vertical = if (isCompactHeight) 6.dp else 12.dp).testTag("loading_placeholder")
   ) {
     Box(
       modifier =
         Modifier
           .fillMaxWidth(if (isWideLayout) 0.65f else 0.85f)
-          .height(if (isWideLayout) 76.dp else 48.dp)
+          .height(if (isWideLayout && !isCompactHeight) 76.dp else 56.dp)
           .clip(RoundedCornerShape(16.dp))
           .background(MaterialTheme.colorScheme.primary.copy(alpha = alpha * 0.35f))
     )

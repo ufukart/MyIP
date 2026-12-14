@@ -91,20 +91,18 @@ fun BrandHeader(
         contentScale = ContentScale.Crop,
         modifier =
           Modifier
-            .size(if (isWideLayout) 52.dp else 44.dp)
-            .clip(RoundedCornerShape(14.dp))
+            .size(if (isWideLayout) 44.dp else 42.dp)
+            .clip(RoundedCornerShape(12.dp))
             .border(
               width = 1.dp,
               color = MaterialTheme.colorScheme.outline,
-              shape = RoundedCornerShape(14.dp)
+              shape = RoundedCornerShape(12.dp)
             )
       )
-      Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+      Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
         Text(
           text = stringResource(R.string.app_name),
-          style =
-            if (isWideLayout) MaterialTheme.typography.headlineMedium
-            else MaterialTheme.typography.titleLarge,
+          style = MaterialTheme.typography.titleLarge,
           color = MaterialTheme.colorScheme.onBackground
         )
         Text(
@@ -277,15 +275,15 @@ fun TvRefreshButton(
       label = "refresh_rotation"
     )
 
-  val shape = RoundedCornerShape(20.dp)
-  val buttonHeight = if (isWideLayout) 64.dp else 56.dp
+  val shape = RoundedCornerShape(18.dp)
+  val buttonHeight = if (isWideLayout) 56.dp else 54.dp
 
   Box(
     modifier =
       modifier
         .scale(scale)
         .shadow(
-          elevation = if (isFocused) 20.dp else 4.dp,
+          elevation = if (isFocused) 18.dp else 4.dp,
           shape = shape,
           ambientColor = MaterialTheme.colorScheme.primary,
           spotColor = MaterialTheme.colorScheme.primary
@@ -306,8 +304,8 @@ fun TvRefreshButton(
           role = Role.Button,
           onClick = onClick
         )
-        .defaultMinSize(minWidth = 180.dp, minHeight = buttonHeight)
-        .padding(horizontal = if (isWideLayout) 36.dp else 28.dp, vertical = 14.dp)
+        .defaultMinSize(minWidth = 172.dp, minHeight = buttonHeight)
+        .padding(horizontal = if (isWideLayout) 30.dp else 24.dp, vertical = 12.dp)
         .testTag("refresh_button"),
     contentAlignment = Alignment.Center
   ) {
@@ -321,10 +319,10 @@ fun TvRefreshButton(
         tint = contentColor,
         modifier =
           Modifier
-            .size(if (isWideLayout) 26.dp else 22.dp)
+            .size(if (isWideLayout) 24.dp else 22.dp)
             .rotate(if (isRefreshing) spinAngle else 0f)
       )
-      Spacer(modifier = Modifier.width(12.dp))
+      Spacer(modifier = Modifier.width(10.dp))
       Text(
         text =
           if (isRefreshing) stringResource(R.string.refreshing_button)
@@ -392,8 +390,8 @@ fun TvCopyIpButton(
       else -> MaterialTheme.colorScheme.outline
     }
 
-  val shape = RoundedCornerShape(20.dp)
-  val buttonHeight = if (isWideLayout) 64.dp else 56.dp
+  val shape = RoundedCornerShape(18.dp)
+  val buttonHeight = if (isWideLayout) 56.dp else 54.dp
 
   Box(
     modifier =
@@ -414,8 +412,8 @@ fun TvCopyIpButton(
           role = Role.Button,
           onClick = onClick
         )
-        .defaultMinSize(minWidth = 156.dp, minHeight = buttonHeight)
-        .padding(horizontal = 24.dp, vertical = 14.dp)
+        .defaultMinSize(minWidth = 152.dp, minHeight = buttonHeight)
+        .padding(horizontal = 24.dp, vertical = 12.dp)
         .testTag("copy_ip_button"),
     contentAlignment = Alignment.Center
   ) {
@@ -493,11 +491,11 @@ fun TvAutoRefreshChip(
       else -> MaterialTheme.colorScheme.outline
     }
 
-  val shape = RoundedCornerShape(20.dp)
-  val buttonHeight = if (isWideLayout) 64.dp else 56.dp
+  val shape = RoundedCornerShape(18.dp)
+  val buttonHeight = if (isWideLayout) 56.dp else 54.dp
   val label =
-    if (isEnabled) {
-      stringResource(R.string.auto_refresh_on, countdownSeconds ?: intervalSeconds ?: 30)
+    if (intervalSeconds != null) {
+      stringResource(R.string.auto_refresh_on, countdownSeconds ?: intervalSeconds)
     } else {
       stringResource(R.string.auto_refresh_off)
     }
@@ -520,8 +518,8 @@ fun TvAutoRefreshChip(
           role = Role.Button,
           onClick = onClick
         )
-        .defaultMinSize(minWidth = 156.dp, minHeight = buttonHeight)
-        .padding(horizontal = 22.dp, vertical = 14.dp)
+        .defaultMinSize(minWidth = 152.dp, minHeight = buttonHeight)
+        .padding(horizontal = 20.dp, vertical = 12.dp)
         .testTag("auto_refresh_button"),
     contentAlignment = Alignment.Center
   ) {
